@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
-import { useQueryClient } from "@tanstack/react-query";
-import { Bot, Check, Clock, Copy, Cpu, Download, History, Layers, ShieldCheck, Sparkles, Wand2, X } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Bot, Check, Clock, Copy, Cpu, Download, History, Layers, Radar, ShieldCheck, Sparkles, Wand2, X } from "lucide-react";
 import {
-  useRunDesignStudioAgent, useListClusters, useUpdateTopologyNode, useExportClusterDiagram,
+  useRunDesignStudioAgent, useListClusters, useUpdateTopologyNode, useExportClusterDiagram, useTriggerDiscoveryAgent,
   getListClustersQueryKey, getGetDashboardSummaryQueryKey, getListAgentRunsQueryKey, getGetClusterTopologyQueryKey,
 } from "@workspace/api-client-react";
 import type { DesignStudioResult, DiagramExportInputFormat, DiagramExportInputLayer } from "@workspace/api-client-react";
@@ -42,6 +42,35 @@ export default function Studio() {
   const [layer, setLayer] = useState<DiagramExportInputLayer>("all");
   const [selNode, setSelNode] = useState<number | null>(null);
   const [selLink, setSelLink] = useState<number | null>(null);
+  const [selectedAgentId, setSelectedAgentId] = useState<string>("default");
+
+  const profileQ = useQuery<{
+    profile: { displayName: string };
+    models: { id: number; name: string; isDefault: boolean }[];
+    agents: { id: number; name: string; specialty: string; systemPrompt: string; autonomyLevel: number; enabled: boolean; signedBy: string }[];
+  }>({
+    queryKey: ["user-profile"],
+    queryFn: async () => {
+      const r = await fetch(`${import.meta.env.BASE_URL}api/profile`);
+      if (!r.ok) throw new Error("Failed");
+      return r.json();
+    },
+  });
+
+  const discovery = useTriggerDiscoveryAgent({
+    mutation: {
+      onSuccess: (r) => {
+        qc.invalidateQueries({ queryKey: getListAgentRunsQueryKey() });
+        qc.invalidateQueries({ queryKey: getGetDashboardSummaryQueryKey() });
+        qc.invalidateQueries({ queryKey: getListClustersQueryKey() });
+        if (active?.cluster.id) qc.invalidateQueries({ queryKey: getGetClusterTopologyQueryKey(active.cluster.id) });
+        toast({ title: "Discovery agent sweep complete", description: `Mapped +${r.addedNodes.length} nodes & +${r.addedLinks.length} links` });
+      },
+    },
+  });
+
+  const studioAgents = (profileQ.data?.agents ?? []).filter((a) => a.enabled);
+  const defaultModel = profileQ.data?.models.find((m) => m.isDefault)?.name ?? "Default LLM";
 
   // Sync deep-links from Agent Command Center (/studio?clusterId=... or /studio?prompt=...)
   useEffect(() => {
@@ -121,6 +150,35 @@ export default function Studio() {
                 <button key={m} data-testid={`button-mode-${m}`} onClick={() => setMode(m)} className={cn("flex-1 rounded-md px-2 py-1.5 font-mono text-[10px] uppercase tracking-wider transition", mode === m ? "bg-card text-primary shadow-xs font-semibold" : "text-muted-foreground hover:text-foreground")}>{l}</button>
               ))}
             </div>
+            {/* Integrated BYO Agent Bot selector right inside Studio */}
+            <div className="mb-3 rounded-lg border border-border bg-secondary/40 p-2.5">
+              <div className="mb-1 flex items-center justify-between">
+                <span className="flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-primary">
+                  <Bot className="h-3.5 w-3.5" />Active Agent Bot
+                </span>
+                <Link href="/profile" className="font-mono text-[9px] uppercase text-muted-foreground hover:text-primary">
+                  {defaultModel} · Edit
+                </Link>
+              </div>
+              <select
+                data-testid="select-studio-agent"
+                className={cn(field, "py-1.5 font-mono text-xs")}
+                value={selectedAgentId}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setSelectedAgentId(val);
+                  const found = studioAgents.find((a) => String(a.id) === val);
+                  if (found?.systemPrompt) setPrompt(found.systemPrompt);
+                }}
+              >
+                <option value="default">FabricOS Autonomous Architect (Built-in)</option>
+                {studioAgents.map((a) => (
+                  <option key={a.id} value={String(a.id)}>
+                    {a.name} (L{a.autonomyLevel} · Signed: {a.signedBy})
+                  </option>
+                ))}
+              </select>
+            </div>
             {mode === "update_cluster" && (
               <div className="mb-3"><label className={lbl}>Target cluster</label>
                 <select data-testid="select-target-cluster" className={cn(field, "font-mono text-xs")} value={targetId || ""} onChange={(e) => setTargetId(Number(e.target.value))}>
@@ -141,6 +199,27 @@ export default function Studio() {
             <button data-testid="button-generate-design" className={cn(btn.glow, "mt-4 w-full py-2.5")} disabled={run.isPending || prompt.trim().length < 8 || (mode === "update_cluster" && !targetId)} onClick={submit}>
               <Wand2 className={cn("h-4 w-4", run.isPending && "animate-pulse")} />{run.isPending ? "Agent synthesizing..." : mode === "create_cluster" ? "Generate design" : "Redesign cluster"}
             </button>
+            {(active?.cluster.id || targetId > 0) && (
+              <button
+                data-testid="button-studio-discovery"
+                className={cn(btn.ghost, "mt-2 w-full")}
+                disabled={discovery.isPending}
+                onClick={() =>
+                  discovery.mutate({
+                    data: {
+                      clusterId: active?.cluster.id ?? targetId,
+                      protocols: ["LLDP", "BGP-LS", "gNMI", "InfiniBand SM"],
+                      subnetCidr: "10.64.0.0/18",
+                      autoMap: true,
+                      exportTargets: ["drawio"],
+                    },
+                  })
+                }
+              >
+                <Radar className={cn("h-3.5 w-3.5 text-primary", discovery.isPending && "animate-spin")} />
+                {discovery.isPending ? "Sweeping live fabric..." : "Run Live Discovery Sweep"}
+              </button>
+            )}
           </section>
 
           <section className="glass rounded-xl p-4">
