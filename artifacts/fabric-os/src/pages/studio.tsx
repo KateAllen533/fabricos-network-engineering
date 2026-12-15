@@ -1,6 +1,7 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
-import { Check, Clock, Copy, Cpu, Download, History, Layers, ShieldCheck, Sparkles, Wand2, X } from "lucide-react";
+import { Bot, Check, Clock, Copy, Cpu, Download, History, Layers, ShieldCheck, Sparkles, Wand2, X } from "lucide-react";
 import {
   useRunDesignStudioAgent, useListClusters, useUpdateTopologyNode, useExportClusterDiagram,
   getListClustersQueryKey, getGetDashboardSummaryQueryKey, getListAgentRunsQueryKey, getGetClusterTopologyQueryKey,
@@ -41,6 +42,20 @@ export default function Studio() {
   const [layer, setLayer] = useState<DiagramExportInputLayer>("all");
   const [selNode, setSelNode] = useState<number | null>(null);
   const [selLink, setSelLink] = useState<number | null>(null);
+
+  // Sync deep-links from Agent Command Center (/studio?clusterId=... or /studio?prompt=...)
+  useEffect(() => {
+    const sp = new URLSearchParams(window.location.search);
+    const cid = Number(sp.get("clusterId"));
+    const pr = sp.get("prompt");
+    if (cid && !Number.isNaN(cid)) {
+      setMode("update_cluster");
+      setTargetId(cid);
+    }
+    if (pr && pr.trim().length >= 8) {
+      setPrompt(pr.trim());
+    }
+  }, []);
 
   const active = history.find((h) => h.id === activeId)?.result ?? null;
 
@@ -85,11 +100,16 @@ export default function Studio() {
           <h1 className="text-fiber font-display text-3xl font-semibold md:text-[40px] md:leading-[1.05]">Describe the fabric. Watch it compile.</h1>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">Plain-English intent in, validated topology, vendor config, and bill of materials out. Every design lands as a live cluster you can drag, inspect, and export.</p>
         </div>
-        {active && <div className="glass flex items-center gap-4 rounded-xl px-4 py-2.5 font-mono text-[11px]">
-          <div><div className="text-muted-foreground">CLUSTER</div><div className="font-semibold text-foreground" data-testid="text-studio-cluster">{active.cluster.name}</div></div>
-          <div><div className="text-muted-foreground">ACCEL</div><div className="tnum font-semibold text-foreground">{active.cluster.acceleratorCount} {active.cluster.acceleratorType}</div></div>
-          <div><div className="text-muted-foreground">BW</div><div className="tnum font-semibold text-primary">{active.cluster.bandwidthTbps} Tbps</div></div>
-        </div>}
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href="/agents" data-testid="link-studio-to-agents" className={btn.ghost}>
+            <Bot className="h-3.5 w-3.5 text-primary" />Agent Command Center
+          </Link>
+          {active && <div className="glass flex items-center gap-4 rounded-xl px-4 py-2.5 font-mono text-[11px]">
+            <div><div className="text-muted-foreground">CLUSTER</div><div className="font-semibold text-foreground" data-testid="text-studio-cluster">{active.cluster.name}</div></div>
+            <div><div className="text-muted-foreground">ACCEL</div><div className="tnum font-semibold text-foreground">{active.cluster.acceleratorCount} {active.cluster.acceleratorType}</div></div>
+            <div><div className="text-muted-foreground">BW</div><div className="tnum font-semibold text-primary">{active.cluster.bandwidthTbps} Tbps</div></div>
+          </div>}
+        </div>
       </div>
 
       <div className="grid gap-4 2xl:grid-cols-[360px_minmax(0,1fr)_420px] xl:grid-cols-[340px_minmax(0,1fr)]">

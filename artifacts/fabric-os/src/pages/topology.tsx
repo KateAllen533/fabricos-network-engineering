@@ -28,7 +28,10 @@ export default function Topology() {
   const qc = useQueryClient();
   const { toast } = useToast();
   const clusters = useListClusters();
-  const [clusterId, setClusterId] = useState<number>(0);
+  const [clusterId, setClusterId] = useState<number>(() => {
+    const cid = Number(new URLSearchParams(window.location.search).get("clusterId"));
+    return cid && !Number.isNaN(cid) ? cid : 0;
+  });
   useEffect(() => {
     if (!clusterId && clusters.data?.length) setClusterId(clusters.data[0].id);
   }, [clusters.data, clusterId]);
