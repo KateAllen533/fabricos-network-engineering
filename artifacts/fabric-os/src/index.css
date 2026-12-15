@@ -1,0 +1,308 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-card-border: hsl(var(--card-border));
+
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-popover-border: hsl(var(--popover-border));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-primary-border: var(--primary-border);
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-secondary-border: var(--secondary-border);
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-muted-border: var(--muted-border);
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-accent-border: var(--accent-border);
+
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-destructive-border: var(--destructive-border);
+
+  --color-chart-1: hsl(var(--chart-1));
+  --color-chart-2: hsl(var(--chart-2));
+  --color-chart-3: hsl(var(--chart-3));
+  --color-chart-4: hsl(var(--chart-4));
+  --color-chart-5: hsl(var(--chart-5));
+
+  --color-sidebar: hsl(var(--sidebar));
+  --color-sidebar-foreground: hsl(var(--sidebar-foreground));
+  --color-sidebar-border: hsl(var(--sidebar-border));
+  --color-sidebar-primary: hsl(var(--sidebar-primary));
+  --color-sidebar-primary-foreground: hsl(var(--sidebar-primary-foreground));
+  --color-sidebar-primary-border: var(--sidebar-primary-border);
+  --color-sidebar-accent: hsl(var(--sidebar-accent));
+  --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
+  --color-sidebar-accent-border: var(--sidebar-accent-border);
+  --color-sidebar-ring: hsl(var(--sidebar-ring));
+
+  --font-sans: var(--app-font-sans);
+  --font-serif: var(--app-font-serif);
+  --font-mono: var(--app-font-mono);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+/* =========================================================================
+   LIGHT MODE — Swiss Architectural Porcelain & Carbon Ink
+   ========================================================================= */
+:root {
+  --button-outline: rgba(15, 23, 42, 0.12);
+  --badge-outline: rgba(15, 23, 42, 0.08);
+  --opaque-button-border-intensity: -8;
+  --elevate-1: rgba(15, 23, 42, 0.03);
+  --elevate-2: rgba(15, 23, 42, 0.07);
+
+  --background: 216 20% 97%;
+  --foreground: 222 32% 11%;
+  --border: 216 18% 87%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 32% 11%;
+  --card-border: 216 18% 88%;
+
+  --sidebar: 0 0% 100%;
+  --sidebar-foreground: 220 18% 36%;
+  --sidebar-border: 216 18% 89%;
+  --sidebar-primary: 221 83% 50%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 216 24% 94%;
+  --sidebar-accent-foreground: 222 32% 11%;
+  --sidebar-ring: 221 83% 50%;
+
+  --popover: 0 0% 100%;
+  --popover-foreground: 222 32% 11%;
+  --popover-border: 216 18% 86%;
+
+  --primary: 221 83% 50%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 216 20% 93%;
+  --secondary-foreground: 222 28% 18%;
+  --muted: 216 20% 94%;
+  --muted-foreground: 218 14% 44%;
+  --accent: 162 72% 36%;
+  --accent-foreground: 0 0% 100%;
+  --destructive: 350 78% 52%;
+  --destructive-foreground: 0 0% 100%;
+
+  --input: 216 18% 84%;
+  --ring: 221 83% 50%;
+
+  --chart-1: 221 83% 50%;
+  --chart-2: 162 72% 36%;
+  --chart-3: 262 68% 56%;
+  --chart-4: 34 92% 48%;
+  --chart-5: 350 78% 52%;
+
+  --app-font-sans: 'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --app-font-serif: 'Plus Jakarta Sans', sans-serif;
+  --app-font-mono: 'IBM Plex Mono', monospace;
+  --radius: 0.5rem;
+
+  --surface-canvas: 216 24% 95%;
+  --surface-dot: 218 20% 76%;
+  --surface-code: 222 26% 11%;
+  --surface-code-fg: 214 24% 90%;
+
+  --sidebar-primary-border: hsl(var(--sidebar-primary));
+  --sidebar-accent-border: hsl(var(--sidebar-accent));
+  --primary-border: hsl(var(--primary));
+  --secondary-border: hsl(var(--secondary));
+  --muted-border: hsl(var(--muted));
+  --accent-border: hsl(var(--accent));
+  --destructive-border: hsl(var(--destructive));
+}
+
+/* =========================================================================
+   DARK MODE — Architectural Obsidian Graphite & Precision Cobalt
+   ========================================================================= */
+.dark {
+  --button-outline: rgba(255, 255, 255, 0.1);
+  --badge-outline: rgba(255, 255, 255, 0.06);
+  --opaque-button-border-intensity: 9;
+  --elevate-1: rgba(255, 255, 255, 0.035);
+  --elevate-2: rgba(255, 255, 255, 0.08);
+
+  --background: 224 22% 7%;
+  --foreground: 210 20% 95%;
+  --border: 220 16% 17%;
+  --card: 224 20% 10%;
+  --card-foreground: 210 20% 95%;
+  --card-border: 220 16% 18%;
+
+  --sidebar: 224 24% 6%;
+  --sidebar-foreground: 216 14% 66%;
+  --sidebar-border: 220 16% 15%;
+  --sidebar-primary: 217 91% 60%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 222 18% 13%;
+  --sidebar-accent-foreground: 210 20% 96%;
+  --sidebar-ring: 217 91% 60%;
+
+  --popover: 224 20% 10%;
+  --popover-foreground: 210 20% 95%;
+  --popover-border: 220 16% 20%;
+
+  --primary: 217 91% 60%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 222 18% 14%;
+  --secondary-foreground: 210 18% 88%;
+  --muted: 222 18% 13%;
+  --muted-foreground: 216 12% 58%;
+  --accent: 160 68% 45%;
+  --accent-foreground: 224 30% 6%;
+  --destructive: 352 80% 60%;
+  --destructive-foreground: 0 0% 100%;
+
+  --input: 220 16% 21%;
+  --ring: 217 91% 60%;
+
+  --chart-1: 217 91% 60%;
+  --chart-2: 160 68% 45%;
+  --chart-3: 262 76% 68%;
+  --chart-4: 38 92% 56%;
+  --chart-5: 352 80% 60%;
+
+  --surface-canvas: 224 24% 6%;
+  --surface-dot: 218 18% 24%;
+  --surface-code: 224 26% 5%;
+  --surface-code-fg: 210 22% 90%;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased bg-background text-foreground transition-colors duration-200;
+  }
+}
+
+/* =========================================================================
+   SWISS PRECISION ENGINEERING UTILITIES
+   ========================================================================= */
+.font-display {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  letter-spacing: -0.025em;
+}
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+.grid-bg {
+  background-color: hsl(var(--surface-canvas));
+  background-image: radial-gradient(hsl(var(--surface-dot)) 1px, transparent 1.1px);
+  background-size: 20px 20px;
+}
+
+.glass {
+  background-color: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+.dark .glass {
+  background-color: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.hairline-glow {
+  position: relative;
+}
+
+.fiber-rule {
+  height: 1px;
+  background-color: hsl(var(--border));
+}
+
+.text-fiber {
+  color: hsl(var(--foreground));
+}
+
+@keyframes flow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+.link-flow {
+  stroke-dasharray: 6 6;
+  animation: flow 1.1s linear infinite;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise {
+  animation: rise 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.pulse-dot {
+  animation: pulse-dot 1.6s ease-in-out infinite;
+}
+
+@keyframes scan {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+.scan {
+  animation: scan 1.6s linear infinite;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--border));
+  border-radius: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+select option {
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+}

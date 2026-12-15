@@ -1,0 +1,1461 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: FabricOS Autonomous AI Network Engineering & Topology Mapping API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: dashboard
+    description: Executive & NOC telemetry summaries
+  - name: clusters
+    description: GPU/TPU data center clusters and network fabrics
+  - name: topology
+    description: Automated network topology mapping and Visio/Draw.io/Figma export
+  - name: agents
+    description: Autonomous AI network engineering agents
+  - name: aiops
+    description: AIOps anomaly detection and autonomous remediation
+  - name: integrations
+    description: Enterprise integration connectors and rollout blueprint
+
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get global autonomous network engineering summary
+      responses:
+        "200":
+          description: Dashboard summary metrics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /clusters:
+    get:
+      operationId: listClusters
+      tags: [clusters]
+      summary: List all GPU/TPU data center clusters
+      responses:
+        "200":
+          description: List of clusters
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Cluster"
+    post:
+      operationId: createCluster
+      tags: [clusters]
+      summary: Register a new GPU/TPU cluster
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClusterInput"
+      responses:
+        "201":
+          description: Cluster created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cluster"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /clusters/{id}:
+    get:
+      operationId: getCluster
+      tags: [clusters]
+      summary: Get a single cluster by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Cluster details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cluster"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateCluster
+      tags: [clusters]
+      summary: Update a cluster's configuration or autonomy level
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClusterUpdate"
+      responses:
+        "200":
+          description: Updated cluster
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cluster"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteCluster
+      tags: [clusters]
+      summary: Delete a cluster
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /clusters/{id}/topology:
+    get:
+      operationId: getClusterTopology
+      tags: [topology]
+      summary: Get mapped network topology (nodes and links) for a cluster
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Cluster topology graph
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClusterTopology"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /clusters/{id}/nodes:
+    post:
+      operationId: createTopologyNode
+      tags: [topology]
+      summary: Add a network node to a cluster topology
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TopologyNodeInput"
+      responses:
+        "201":
+          description: Node created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TopologyNode"
+
+  /nodes/{id}:
+    patch:
+      operationId: updateTopologyNode
+      tags: [topology]
+      summary: Update a topology node position, status, or metadata
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TopologyNodeUpdate"
+      responses:
+        "200":
+          description: Updated node
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TopologyNode"
+    delete:
+      operationId: deleteTopologyNode
+      tags: [topology]
+      summary: Delete a topology node
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted node
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResponse"
+
+  /clusters/{id}/links:
+    post:
+      operationId: createTopologyLink
+      tags: [topology]
+      summary: Add a network link between two nodes in a cluster
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TopologyLinkInput"
+      responses:
+        "201":
+          description: Link created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TopologyLink"
+
+  /links/{id}:
+    delete:
+      operationId: deleteTopologyLink
+      tags: [topology]
+      summary: Delete a topology link
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted link
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResponse"
+
+  /clusters/{id}/export-diagram:
+    post:
+      operationId: exportClusterDiagram
+      tags: [topology]
+      summary: Export mapped cluster topology to Draw.io, Microsoft Visio, or Figma format
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DiagramExportInput"
+      responses:
+        "200":
+          description: Generated diagram export payload
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DiagramExportResult"
+        "404":
+          description: Cluster not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /agents/runs:
+    get:
+      operationId: listAgentRuns
+      tags: [agents]
+      summary: List autonomous AI network agent execution runs
+      parameters:
+        - name: clusterId
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Agent runs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AgentRun"
+
+  /agents/discover:
+    post:
+      operationId: triggerDiscoveryAgent
+      tags: [agents]
+      summary: Run autonomous network discovery and live topology mapping agent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DiscoveryRunInput"
+      responses:
+        "201":
+          description: Discovery agent completed and updated topology map
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DiscoveryRunResult"
+
+  /agents/synthesize-config:
+    post:
+      operationId: triggerConfigSynthesis
+      tags: [agents]
+      summary: Run Intent-Based Networking config synthesis agent for a cluster
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConfigSynthesisInput"
+      responses:
+        "201":
+          description: Synthesized high-level network configuration
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConfigSynthesisResult"
+
+  /agents/design-studio:
+    post:
+      operationId: runDesignStudioAgent
+      tags: [agents]
+      summary: Generate a complete GPU/TPU network topology, high-level vendor configuration, and BOM from natural language
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DesignStudioInput"
+      responses:
+        "201":
+          description: Generated live network design, topology, config, and Bill of Materials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DesignStudioResult"
+        "400":
+          description: Invalid prompt
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /anomalies:
+    get:
+      operationId: listAnomalies
+      tags: [aiops]
+      summary: List AIOps anomalies, optical degradations, and config drifts
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of anomalies
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/NetworkAnomaly"
+
+  /anomalies/{id}/remediate:
+    post:
+      operationId: remediateAnomaly
+      tags: [aiops]
+      summary: Execute autonomous AI remediation for a detected network anomaly
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Remediated anomaly
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NetworkAnomaly"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /integrations:
+    get:
+      operationId: listEnterpriseIntegrations
+      tags: [integrations]
+      summary: List enterprise system connectors (Visio, Draw.io, Figma, NetBox, UFM, CloudVision, NSO, ServiceNow)
+      responses:
+        "200":
+          description: Enterprise connectors
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EnterpriseIntegration"
+    post:
+      operationId: createEnterpriseIntegration
+      tags: [integrations]
+      summary: Add a new enterprise integration connector
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EnterpriseIntegrationInput"
+      responses:
+        "201":
+          description: Connector created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EnterpriseIntegration"
+
+  /integrations/{id}:
+    patch:
+      operationId: updateEnterpriseIntegration
+      tags: [integrations]
+      summary: Update an enterprise connector configuration or status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EnterpriseIntegrationUpdate"
+      responses:
+        "200":
+          description: Updated connector
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EnterpriseIntegration"
+
+  /integrations/{id}/test:
+    post:
+      operationId: testEnterpriseIntegration
+      tags: [integrations]
+      summary: Test connectivity and sync metadata for an enterprise connector
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Connector test result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IntegrationTestResult"
+
+  /integration-plan:
+    get:
+      operationId: getIntegrationPlan
+      tags: [integrations]
+      summary: Get the full enterprise integration blueprint and phased rollout plan
+      responses:
+        "200":
+          description: Enterprise integration blueprint
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EnterpriseIntegrationPlan"
+
+  /integration-plan/steps/{id}:
+    patch:
+      operationId: updateIntegrationPlanStep
+      tags: [integrations]
+      summary: Update status of an enterprise integration rollout step
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IntegrationStepUpdate"
+      responses:
+        "200":
+          description: Updated integration plan step
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IntegrationPlanStep"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    DeleteResponse:
+      type: object
+      properties:
+        deleted:
+          type: boolean
+        id:
+          type: integer
+      required:
+        - deleted
+        - id
+
+    FabricBreakdown:
+      type: object
+      properties:
+        fabricType:
+          type: string
+        clusterCount:
+          type: integer
+        nodeCount:
+          type: integer
+        acceleratorCount:
+          type: integer
+      required:
+        - fabricType
+        - clusterCount
+        - nodeCount
+        - acceleratorCount
+
+    DashboardSummary:
+      type: object
+      properties:
+        totalClusters:
+          type: integer
+        totalNodes:
+          type: integer
+        totalLinks:
+          type: integer
+        totalAccelerators:
+          type: integer
+        averageHealthScore:
+          type: number
+        autonomyLevel:
+          type: integer
+        activeAnomalies:
+          type: integer
+        connectedIntegrations:
+          type: integer
+        totalIntegrations:
+          type: integer
+        planCompletionPercent:
+          type: integer
+        lastDiscoveryAt:
+          type: ["string", "null"]
+        fabricBreakdown:
+          type: array
+          items:
+            $ref: "#/components/schemas/FabricBreakdown"
+      required:
+        - totalClusters
+        - totalNodes
+        - totalLinks
+        - totalAccelerators
+        - averageHealthScore
+        - autonomyLevel
+        - activeAnomalies
+        - connectedIntegrations
+        - totalIntegrations
+        - planCompletionPercent
+        - lastDiscoveryAt
+        - fabricBreakdown
+
+    Cluster:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        datacenter:
+          type: string
+        acceleratorType:
+          type: string
+        acceleratorCount:
+          type: integer
+        fabricType:
+          type: string
+        topologyArchitecture:
+          type: string
+        autonomyLevel:
+          type: integer
+        healthScore:
+          type: number
+        status:
+          type: string
+        bandwidthTbps:
+          type: number
+        intentPolicy:
+          type: string
+        generatedConfig:
+          type: string
+        lastMappedAt:
+          type: ["string", "null"]
+        nodeCount:
+          type: integer
+        linkCount:
+          type: integer
+        createdAt:
+          type: string
+      required:
+        - id
+        - name
+        - datacenter
+        - acceleratorType
+        - acceleratorCount
+        - fabricType
+        - topologyArchitecture
+        - autonomyLevel
+        - healthScore
+        - status
+        - bandwidthTbps
+        - intentPolicy
+        - generatedConfig
+        - lastMappedAt
+        - nodeCount
+        - linkCount
+        - createdAt
+
+    ClusterInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 2
+        datacenter:
+          type: string
+        acceleratorType:
+          type: string
+        acceleratorCount:
+          type: integer
+          minimum: 1
+        fabricType:
+          type: string
+        topologyArchitecture:
+          type: string
+        autonomyLevel:
+          type: integer
+          minimum: 0
+          maximum: 5
+        bandwidthTbps:
+          type: number
+        intentPolicy:
+          type: string
+      required:
+        - name
+        - datacenter
+        - acceleratorType
+        - acceleratorCount
+        - fabricType
+        - topologyArchitecture
+
+    ClusterUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        datacenter:
+          type: string
+        autonomyLevel:
+          type: integer
+          minimum: 0
+          maximum: 5
+        status:
+          type: string
+        intentPolicy:
+          type: string
+        generatedConfig:
+          type: string
+
+    TopologyNode:
+      type: object
+      properties:
+        id:
+          type: integer
+        clusterId:
+          type: integer
+        hostname:
+          type: string
+        role:
+          type: string
+        vendor:
+          type: string
+        model:
+          type: string
+        layer:
+          type: string
+        mgmtIp:
+          type: string
+        asn:
+          type: ["integer", "null"]
+        portCapacity:
+          type: string
+        status:
+          type: string
+        utilizationPct:
+          type: number
+        posX:
+          type: number
+        posY:
+          type: number
+        discoveredVia:
+          type: string
+      required:
+        - id
+        - clusterId
+        - hostname
+        - role
+        - vendor
+        - model
+        - layer
+        - mgmtIp
+        - asn
+        - portCapacity
+        - status
+        - utilizationPct
+        - posX
+        - posY
+        - discoveredVia
+
+    TopologyNodeInput:
+      type: object
+      properties:
+        hostname:
+          type: string
+        role:
+          type: string
+        vendor:
+          type: string
+        model:
+          type: string
+        layer:
+          type: string
+        mgmtIp:
+          type: string
+        asn:
+          type: ["integer", "null"]
+        portCapacity:
+          type: string
+        posX:
+          type: number
+        posY:
+          type: number
+        discoveredVia:
+          type: string
+      required:
+        - hostname
+        - role
+        - vendor
+        - model
+        - layer
+        - mgmtIp
+
+    TopologyNodeUpdate:
+      type: object
+      properties:
+        hostname:
+          type: string
+        role:
+          type: string
+        status:
+          type: string
+        utilizationPct:
+          type: number
+        posX:
+          type: number
+        posY:
+          type: number
+
+    TopologyLink:
+      type: object
+      properties:
+        id:
+          type: integer
+        clusterId:
+          type: integer
+        sourceNodeId:
+          type: integer
+        targetNodeId:
+          type: integer
+        sourcePort:
+          type: string
+        targetPort:
+          type: string
+        protocol:
+          type: string
+        speedGbps:
+          type: integer
+        latencyUs:
+          type: number
+        utilizationPct:
+          type: number
+        status:
+          type: string
+        layer:
+          type: string
+      required:
+        - id
+        - clusterId
+        - sourceNodeId
+        - targetNodeId
+        - sourcePort
+        - targetPort
+        - protocol
+        - speedGbps
+        - latencyUs
+        - utilizationPct
+        - status
+        - layer
+
+    TopologyLinkInput:
+      type: object
+      properties:
+        sourceNodeId:
+          type: integer
+        targetNodeId:
+          type: integer
+        sourcePort:
+          type: string
+        targetPort:
+          type: string
+        protocol:
+          type: string
+        speedGbps:
+          type: integer
+        latencyUs:
+          type: number
+        layer:
+          type: string
+      required:
+        - sourceNodeId
+        - targetNodeId
+        - sourcePort
+        - targetPort
+        - protocol
+        - speedGbps
+
+    TopologyStats:
+      type: object
+      properties:
+        nodeCount:
+          type: integer
+        linkCount:
+          type: integer
+        totalCapacityGbps:
+          type: integer
+        avgLatencyUs:
+          type: number
+        degradedLinks:
+          type: integer
+      required:
+        - nodeCount
+        - linkCount
+        - totalCapacityGbps
+        - avgLatencyUs
+        - degradedLinks
+
+    ClusterTopology:
+      type: object
+      properties:
+        cluster:
+          $ref: "#/components/schemas/Cluster"
+        nodes:
+          type: array
+          items:
+            $ref: "#/components/schemas/TopologyNode"
+        links:
+          type: array
+          items:
+            $ref: "#/components/schemas/TopologyLink"
+        stats:
+          $ref: "#/components/schemas/TopologyStats"
+      required:
+        - cluster
+        - nodes
+        - links
+        - stats
+
+    DiagramExportInput:
+      type: object
+      properties:
+        format:
+          type: string
+          enum: [drawio, visio, figma_svg, figma_json]
+        layer:
+          type: string
+          enum: [all, physical, roce_ib, bgp_evpn, kubernetes, management]
+        includeTelemetry:
+          type: boolean
+      required:
+        - format
+
+    DiagramExportResult:
+      type: object
+      properties:
+        format:
+          type: string
+        filename:
+          type: string
+        mimeType:
+          type: string
+        content:
+          type: string
+        nodeCount:
+          type: integer
+        linkCount:
+          type: integer
+        generatedAt:
+          type: string
+      required:
+        - format
+        - filename
+        - mimeType
+        - content
+        - nodeCount
+        - linkCount
+        - generatedAt
+
+    AgentStep:
+      type: object
+      properties:
+        step:
+          type: integer
+        action:
+          type: string
+        detail:
+          type: string
+        status:
+          type: string
+        durationMs:
+          type: integer
+      required:
+        - step
+        - action
+        - detail
+        - status
+        - durationMs
+
+    AgentRun:
+      type: object
+      properties:
+        id:
+          type: integer
+        clusterId:
+          type: ["integer", "null"]
+        clusterName:
+          type: string
+        agentType:
+          type: string
+        title:
+          type: string
+        status:
+          type: string
+        summary:
+          type: string
+        nodesDiscovered:
+          type: integer
+        linksMapped:
+          type: integer
+        steps:
+          type: array
+          items:
+            $ref: "#/components/schemas/AgentStep"
+        createdAt:
+          type: string
+      required:
+        - id
+        - clusterId
+        - clusterName
+        - agentType
+        - title
+        - status
+        - summary
+        - nodesDiscovered
+        - linksMapped
+        - steps
+        - createdAt
+
+    DiscoveryRunInput:
+      type: object
+      properties:
+        clusterId:
+          type: integer
+        protocols:
+          type: array
+          items:
+            type: string
+        subnetCidr:
+          type: string
+        autoMap:
+          type: boolean
+        exportTargets:
+          type: array
+          items:
+            type: string
+      required:
+        - clusterId
+        - protocols
+
+    DiscoveryRunResult:
+      type: object
+      properties:
+        run:
+          $ref: "#/components/schemas/AgentRun"
+        addedNodes:
+          type: array
+          items:
+            $ref: "#/components/schemas/TopologyNode"
+        addedLinks:
+          type: array
+          items:
+            $ref: "#/components/schemas/TopologyLink"
+      required:
+        - run
+        - addedNodes
+        - addedLinks
+
+    ConfigSynthesisInput:
+      type: object
+      properties:
+        clusterId:
+          type: integer
+        intent:
+          type: string
+          minLength: 5
+        fabricProtocol:
+          type: string
+        vendorTarget:
+          type: string
+      required:
+        - clusterId
+        - intent
+        - fabricProtocol
+
+    ConfigSynthesisResult:
+      type: object
+      properties:
+        run:
+          $ref: "#/components/schemas/AgentRun"
+        generatedConfig:
+          type: string
+        validationChecks:
+          type: array
+          items:
+            type: string
+      required:
+        - run
+        - generatedConfig
+        - validationChecks
+
+    DesignStudioInput:
+      type: object
+      properties:
+        prompt:
+          type: string
+          minLength: 8
+        clusterId:
+          type: ["integer", "null"]
+        mode:
+          type: string
+          enum: [create_cluster, update_cluster]
+        vendorPreference:
+          type: ["string", "null"]
+      required:
+        - prompt
+
+    BomItem:
+      type: object
+      properties:
+        category:
+          type: string
+        item:
+          type: string
+        quantity:
+          type: integer
+        spec:
+          type: string
+      required:
+        - category
+        - item
+        - quantity
+        - spec
+
+    DesignStudioResult:
+      type: object
+      properties:
+        cluster:
+          $ref: "#/components/schemas/Cluster"
+        nodes:
+          type: array
+          items:
+            $ref: "#/components/schemas/TopologyNode"
+        links:
+          type: array
+          items:
+            $ref: "#/components/schemas/TopologyLink"
+        generatedConfig:
+          type: string
+        validationChecks:
+          type: array
+          items:
+            type: string
+        bom:
+          type: array
+          items:
+            $ref: "#/components/schemas/BomItem"
+        designSummary:
+          type: string
+        run:
+          $ref: "#/components/schemas/AgentRun"
+      required:
+        - cluster
+        - nodes
+        - links
+        - generatedConfig
+        - validationChecks
+        - bom
+        - designSummary
+        - run
+
+    NetworkAnomaly:
+      type: object
+      properties:
+        id:
+          type: integer
+        clusterId:
+          type: integer
+        clusterName:
+          type: string
+        nodeHostname:
+          type: string
+        severity:
+          type: string
+        category:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        metricValue:
+          type: string
+        predictedImpact:
+          type: string
+        recommendedAction:
+          type: string
+        status:
+          type: string
+        remediationLog:
+          type: ["string", "null"]
+        detectedAt:
+          type: string
+        remediatedAt:
+          type: ["string", "null"]
+      required:
+        - id
+        - clusterId
+        - clusterName
+        - nodeHostname
+        - severity
+        - category
+        - title
+        - description
+        - metricValue
+        - predictedImpact
+        - recommendedAction
+        - status
+        - remediationLog
+        - detectedAt
+        - remediatedAt
+
+    EnterpriseIntegration:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        category:
+          type: string
+        vendor:
+          type: string
+        protocol:
+          type: string
+        endpointUrl:
+          type: string
+        syncMode:
+          type: string
+        status:
+          type: string
+        description:
+          type: string
+        capabilities:
+          type: array
+          items:
+            type: string
+        lastSyncAt:
+          type: ["string", "null"]
+      required:
+        - id
+        - name
+        - category
+        - vendor
+        - protocol
+        - endpointUrl
+        - syncMode
+        - status
+        - description
+        - capabilities
+        - lastSyncAt
+
+    EnterpriseIntegrationInput:
+      type: object
+      properties:
+        name:
+          type: string
+        category:
+          type: string
+        vendor:
+          type: string
+        protocol:
+          type: string
+        endpointUrl:
+          type: string
+        syncMode:
+          type: string
+        description:
+          type: string
+        capabilities:
+          type: array
+          items:
+            type: string
+      required:
+        - name
+        - category
+        - vendor
+        - protocol
+        - endpointUrl
+        - syncMode
+        - description
+
+    EnterpriseIntegrationUpdate:
+      type: object
+      properties:
+        endpointUrl:
+          type: string
+        syncMode:
+          type: string
+        status:
+          type: string
+
+    IntegrationTestResult:
+      type: object
+      properties:
+        integration:
+          $ref: "#/components/schemas/EnterpriseIntegration"
+        reachable:
+          type: boolean
+        latencyMs:
+          type: integer
+        message:
+          type: string
+        syncedEntities:
+          type: integer
+      required:
+        - integration
+        - reachable
+        - latencyMs
+        - message
+        - syncedEntities
+
+    IntegrationPlanStep:
+      type: object
+      properties:
+        id:
+          type: integer
+        phaseNumber:
+          type: integer
+        phaseTitle:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        ownerTeam:
+          type: string
+        targetSystems:
+          type: array
+          items:
+            type: string
+        deliverable:
+          type: string
+        status:
+          type: string
+      required:
+        - id
+        - phaseNumber
+        - phaseTitle
+        - title
+        - description
+        - ownerTeam
+        - targetSystems
+        - deliverable
+        - status
+
+    IntegrationStepUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [not_started, in_progress, completed]
+      required:
+        - status
+
+    MaturityLevel:
+      type: object
+      properties:
+        level:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        mappingCapability:
+          type: string
+        current:
+          type: boolean
+      required:
+        - level
+        - name
+        - description
+        - mappingCapability
+        - current
+
+    EnterpriseIntegrationPlan:
+      type: object
+      properties:
+        overallCompletionPct:
+          type: integer
+        currentMaturityLevel:
+          type: integer
+        targetMaturityLevel:
+          type: integer
+        maturityModel:
+          type: array
+          items:
+            $ref: "#/components/schemas/MaturityLevel"
+        steps:
+          type: array
+          items:
+            $ref: "#/components/schemas/IntegrationPlanStep"
+      required:
+        - overallCompletionPct
+        - currentMaturityLevel
+        - targetMaturityLevel
+        - maturityModel
+        - steps
